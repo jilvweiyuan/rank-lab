@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060912">
+<meta name="description" content="排位实验 2000 人天梯：统一打满10场定段、30,000局正式赛、跨界归零、连续20人抽10人；职业 +10 能力，超级职业在职业基础上再额外 +5（合计 +15）；非职业前100有10%、101–1000有1%固定拥有绝活英雄，拥有者每次出场90%拿到并令自身能力+5，任一队友的本局能力与自己相差至少50.00（明显低于或高于自己）时50%失配、队伍总分−4；开麦指挥按前100的10%与101–1000的1%触发，全队总分一次性+8/+4且同队不叠加；王者为胜点榜第1–5名、宗师为第6–15名；首次晋级钻石或大师须打最多三局的三局两胜晋级赛，挑战期间胜点与隐藏分不变；后半程还有代练、大师以上不接单、同一代打者全部账号永久同场回避与段位快照；终榜单列绝活拥有者，炸鱼图标只标最终未上大师、单场表现达标的小号或实际被代打场次。">
+<title>排位实验 · 2000人天梯</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 15v26L32 59 6 41V15Z' fill='%230b1422' stroke='%23f6c453' stroke-width='3'/%3E%3Cpath d='M21 39V25l11-7 11 7v14l-11 7Z' fill='%23f6c453'/%3E%3C/svg%3E">
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="labIcon" viewBox="0 0 48 48">
+    <path d="M24 2.5 43.5 12v24L24 45.5 4.5 36V12Z" fill="rgba(246,196,83,.06)" stroke="rgba(246,196,83,.8)" stroke-width="1.4"/>
+    <path d="M24 8 38 15v18L24 40 10 33V15Z" fill="none" stroke="rgba(156,205,255,.36)" stroke-width="1"/>
+    <path d="M18.5 30V19.5l5.5-3.7 5.5 3.7V30l-5.5 3.7Z" fill="#f6c453"/>
+    <path d="M24 23.2v10.5M18.5 25.2l5.5 3.5 5.5-3.5" fill="none" stroke="#0b1422" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+<div class="ambient ambient-a" aria-hidden="true"></div>
+<div class="ambient ambient-b" aria-hidden="true"></div>
+
+<!-- ════════════════════ 入口：只保留图标、标题和两个按键 ════════════════════ -->
+<section class="landing" id="landing" aria-labelledby="landingTitle">
+  <div class="landing-orbit landing-orbit-a" aria-hidden="true"></div>
+  <div class="landing-orbit landing-orbit-b" aria-hidden="true"></div>
+  <div class="landing-orbit landing-orbit-c" aria-hidden="true"></div>
+  <div class="landing-inner">
+    <svg class="landing-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#labIcon"></use></svg>
+    <h1 class="landing-title" id="landingTitle">排位实验<span>2000人天梯</span></h1>
+    <div class="landing-actions">
+      <button class="landing-btn landing-btn-primary" id="entryStartBtn" type="button">开始实验</button>
+      <button class="landing-btn landing-btn-ghost" id="entryRulesBtn" type="button">实验规则</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ 实验开始前：选择 1–5 名追踪选手 ════════════════════ -->
+<section class="v2-setup hidden" id="trackerSetup" aria-labelledby="setupTitle">
+  <div class="v2-setup-card card">
+    <div class="v2-setup-head">
+      <svg class="v2-setup-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#labIcon"></use></svg>
+      <div>
+        <h2 id="setupTitle">选择追踪选手</h2>
+        <p>正式实验开始前，从<strong>初始 2,000 名玩家</strong>中按真实能力值排名选择 <strong>1–5 名</strong>玩家（至少 1 名，最多 5 名）。实验会同时记录每名被选者从第一次出场到赛季终场的全部对局，结束后可在追踪面板切换查看；若被选者创建了小号，还会收入小号从定段起的每一场；若被选者接了好几单代练，全部订单覆盖的目标账号被代打场次也都会收入；<strong>若被选者本人有被代打的经历，同样逐场标记并计入其日志与摘要</strong>。后半程随机入场的小号不在选择列表中，但若在战绩里碰到，会揭示其大号。</p>
+      </div>
+    </div>
+    <div class="v2-pick-tools">
+      <label class="search-box v2-pick-search" aria-label="搜索能力排名或玩家编号">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="trackerSearch" type="search" inputmode="numeric" autocomplete="off" placeholder="搜索能力排名或玩家编号">
+      </label>
+      <span class="v2-pick-count" id="trackerPickCount">共 2,000 人</span>
+    </div>
+    <div class="v2-pick-list" id="trackerPickList" role="listbox" aria-multiselectable="true" aria-label="按真实能力值从高到低排列的玩家，最多选择 5 名"></div>
+    <div class="v2-pick-foot">
+      <div class="v2-pick-selected" id="trackerPickSelected" aria-live="polite">还没有选择玩家，最多可选 5 名</div>
+      <div class="v2-pick-pager">
+        <button class="page-btn" id="trackerPrev" type="button">← 上一页</button>
+        <span class="page-info" id="trackerPageInfo">第 1 / 80 页</span>
+        <button class="page-btn" id="trackerNext" type="button">下一页 →</button>
+      </div>
+      <button class="landing-btn landing-btn-primary v2-confirm-btn" id="confirmTrackerBtn" type="button" disabled>确认选择并开始</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ 实验进行中 ════════════════════ -->
+<div class="app-shell hidden" id="dashboard">
+  <header class="v2-topbar">
+    <div class="v2-brand">
+      <svg class="v2-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#labIcon"></use></svg>
+      <h1 class="v2-title" id="dashTitle">排位实验<span>2000人天梯</span></h1>
+    </div>
+  </header>
+  <main class="v2-main">
+    <section class="v2-progress card" aria-label="实验进度与实验速度">
+      <div class="v2-progress-head">
+        <div class="v2-progress-title"><span>实验进度</span><b class="v2-stage-pill" id="stageBadge">定段赛</b></div>
+        <div class="v2-playback">
+          <span class="v2-speed-label">实验速度</span>
+          <button class="v2-pause" id="pauseBtn" type="button" aria-label="暂停实验" title="暂停 / 继续（空格）">
+            <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            <svg class="ico-play hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12Z" fill="currentColor"/></svg>
+          </button>
+          <div class="speed-switch" role="group" aria-label="实验速度选择">
+            <button class="speed-btn" data-speed="1" type="button" aria-label="1 倍速度">1×</button>
+            <button class="speed-btn" data-speed="4" type="button" aria-label="4 倍速度">4×</button>
+            <button class="speed-btn" data-speed="16" type="button" aria-label="16 倍速度">16×</button>
+            <button class="speed-btn active" data-speed="64" type="button" aria-label="64 倍速度">64×</button>
+            <button class="speed-btn" data-speed="256" type="button" aria-label="256 倍速度">256×</button>
+          </div>
+        </div>
+      </div>
+      <div class="v2-track-row">
+        <div class="v2-track" id="overallTrack" role="progressbar" aria-label="实验总进度" aria-valuemin="0" aria-valuemax="31490" aria-valuenow="0"><div class="v2-track-fill" id="overallBar"></div></div>
+        <span class="v2-overall-count"><strong id="overallCount">0</strong><span> / 31,490 场</span></span>
+      </div>
+      <div class="v2-progress-foot">
+        <span>定段赛 <strong id="placementProgress">0 / 1,490</strong> 场</span>
+        <span>正式赛 <strong id="officialProgress">0 / 30,000</strong> 局</span>
+      </div>
+    </section>
+
+    <div class="v2-dash-grid">
+      <section class="live-card card v2-livecard" aria-label="实时的比赛对局">
+        <div id="matchContent"></div>
+      </section>
+      <div class="v2-dash-side">
+        <section class="side-card card v2-ladder-card" aria-labelledby="ladderHeading">
+          <div class="side-head">
+            <h2 id="ladderHeading">实时天梯前 10</h2>
+            <span class="soft-tag">按胜点</span>
+          </div>
+          <div class="live-ladder" id="liveLadder" aria-label="实时胜点排名前十"></div>
+        </section>
+        <section class="side-card card v2-tier-card" aria-labelledby="tierHeading">
+          <div class="side-head">
+            <h2 id="tierHeading">实时段位人数百分比</h2>
+            <span class="soft-tag" id="tierPlacedTag">已定段 0 / 2,000</span>
+          </div>
+          <div class="v2-tier-bar" id="tierShareBar" role="img" aria-label="各段位实时人数占比"></div>
+          <div class="v2-tier-list" id="tierShareList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════════════════ 最终揭榜 ════════════════════ -->
+<div class="app-shell hidden" id="results">
+  <header class="v2-topbar">
+    <div class="v2-brand">
+      <svg class="v2-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#labIcon"></use></svg>
+      <h1 class="v2-title" id="resultsTitle">排位实验<span>2000人天梯</span></h1>
+    </div>
+  </header>
+  <main class="v2-results-main">
+    <section class="leaderboard card v2-leaderboard" aria-labelledby="boardTitle">
+      <div class="board-head">
+        <div>
+          <h2 id="boardTitle">最终排行榜</h2>
+          <p class="board-sub" id="boardSub"></p>
+        </div>
+        <div class="board-tools">
+          <div class="filter-group" role="group" aria-label="最终排行榜排序口径">
+            <button class="filter-chip active" type="button" data-rank="lp" aria-pressed="true">按胜点排名</button>
+            <button class="filter-chip" type="button" data-rank="ability" aria-pressed="false">按能力值排名</button>
+            <button class="filter-chip" type="button" data-rank="composite" aria-pressed="false">按综合分排名</button>
+          </div>
+          <label class="search-box v2-final-search" aria-label="搜索玩家编号">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="finalSearch" type="search" inputmode="numeric" autocomplete="off" placeholder="搜索玩家编号">
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="final-table v2-final-table">
+          <thead>
+            <tr>
+              <th class="col-pos" id="rankHead" scope="col">名次</th>
+              <th scope="col">选手</th>
+              <th scope="col">绝活</th>
+              <th scope="col">最终段位</th>
+              <th class="num" scope="col">胜点</th>
+              <th class="num" scope="col">隐藏分</th>
+              <th class="num" scope="col">综合分</th>
+              <th class="num" scope="col">真实能力</th>
+              <th scope="col">三项排名对照</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+      <div class="board-foot">
+        <span class="board-count" id="boardCount"></span>
+        <div class="pagination">
+          <button class="page-btn" id="prevPage" type="button" aria-label="上一页">← 上一页</button>
+          <span class="page-info" id="pageInfo">第 1 / 80 页</span>
+          <button class="page-btn" id="nextPage" type="button" aria-label="下一页">下一页 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="v2-perks card" id="perksReport" aria-labelledby="perksReportTitle"></section>
+
+    <section class="v2-late card" id="lateReport" aria-label="后半程炸鱼与代练档案"></section>
+
+    <section class="v2-reliability card" id="reliabilitySection" aria-labelledby="reliabilityTitle"></section>
+
+    <section class="v2-tracking card" id="trackingSection" aria-labelledby="trackingTitle">
+      <div class="v2-tracking-head">
+        <div>
+          <h2 id="trackingTitle">选手追踪</h2>
+          <p class="v2-tracking-caption" id="trackingCaption"></p>
+        </div>
+      </div>
+      <div class="v2-track-tabs" id="trackedTabs" role="group" aria-label="切换已追踪的选手"></div>
+      <div class="v2-tracked-identity" id="trackedIdentity"></div>
+      <div class="v2-track-log" id="trackingLog"></div>
+      <div class="v2-track-foot">
+        <span class="board-count" id="trackingCount"></span>
+        <div class="pagination">
+          <button class="page-btn" id="trackPrev" type="button" aria-label="上一页对局">← 上一页</button>
+          <span class="page-info" id="trackingPageInfo"></span>
+          <button class="page-btn" id="trackNext" type="button" aria-label="下一页对局">下一页 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ════════════════════ 规则说明 ════════════════════ -->
+<div class="modal hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="modal-backdrop" data-close-modal="rules"></div>
+  <div class="modal-card rules-card" role="document">
+    <button class="modal-close" type="button" data-close-modal="rules" aria-label="关闭规则说明">×</button>
+    <div class="modal-head">
+      <div class="eyebrow"><span class="eyebrow-line"></span>LAB NOTES <span class="eyebrow-dot">·</span> 游戏规则</div>
+      <h2 id="rulesTitle">这 31,490 场，究竟怎么打？</h2>
+      <p>所有数值都是确定性的概率模拟。同一实验编号，永远得到同一份结果。</p>
+    </div>
+    <div class="rules-scroll">
+      <section class="rule-section">
+        <h3><span>01</span>玩家与真实能力</h3>
+        <p>赛季开始时随机生成 <strong>2,000 名初始玩家</strong>，每人先得到一个固定的<strong>基础能力值</strong>：在 <strong>0.00–600.00</strong> 之间随机取两位小数，且初始玩家之间互不重复。初始隐藏分为 0、胜点为 0；后半程新增的小号会从 0 开始，并刻意复制其大号的能力，见第 05 节。</p>
+        <p>真实能力只有局外的你能够看见。匹配、定段和升段只使用隐藏分与胜点。</p>
+        <p><strong>职业、超级职业与主播：</strong>先按基础能力值排名，<strong>前 10 名</strong>成为<strong>职业选手</strong>，这 10 人的真实能力值<strong>各 +10.00</strong>；其中<strong>初始职业第 1、第 2 名</strong>各自独立掷骰，命中率 <strong>20%</strong>，命中者升级为<strong>超级职业</strong>。超级职业在职业 <strong>+10.00</strong> 的基础上<strong>再额外 +5.00 能力</strong>（合计 <strong>+15.00</strong>；职业系最高 615.00，具体强度随种子而定）。其余玩家不加成。全季所有计算——包括能力排名与每局发挥——都使用加成后的真实能力值。再从基础能力值第 <strong>11–30</strong> 名中按实验编号随机抽出 <strong>10 名主播</strong>，若种子相同，抽中的人相同。这些身份从赛季开始即固定，不随后续胜点排名改变。最终排行榜、选手选择、实时对局与追踪对局记录用金色皇冠盾（职业）、带闪电的橙金皇冠盾（超级职业）和玫红麦克风（主播）图标标注；超级职业的职业标文字也直接显示为「超级职业」。</p>
+      </section>
+      <section class="rule-section">
+        <h3><span>02</span>超级职业与局内特效</h3>
+        <p><strong>超级职业（身份升级）：</strong>只有初始真实能力排名第 1、第 2 的两名职业选手有资格，各自独立掷骰一次，概率均为 <strong>20%</strong>；可能两人都命中，也可能都不命中。命中后身份标由「职业」变为「超级职业」，能力在<strong>职业 +10.00</strong> 的基础上<strong>再获得超级职业额外 +5.00</strong>（合计 <strong>+15.00</strong>），随机波动仍是职业的 <strong>−3～+10</strong>，仍拥有职业身份，仍可创建继承职业能力的小号、仍可成为代打者，也仍按职业身份参与后半程资格判定。超级职业的小号继承「超级职业」标、能力与档位；超级职业成为代打者时，其代练场使用包含职业 +10.00 与超级职业额外 +5.00 的总能力与职业波动。</p>
+        <p><strong>能力档位与拥有权怎么算：</strong>所有档位按<strong>初始真实能力值排名</strong>（加成后前 100 / 前 1000 的成员集合不变）。绝活英雄的<strong>拥有权在开赛前固定</strong>：排除全部职业系（职业与超级职业），初始前 <strong>100</strong> 的非职业玩家各自独立以 <strong>10%</strong> 拥有；第 <strong>101–1000</strong> 名各自独立以 <strong>1%</strong> 拥有；第 1001 名及以后不拥有。两个区间不重复掷骰。拥有权只决定谁有资格在每局尝试拿到英雄；没有拥有权的人不会触发。小号继承大号的拥有权与其他固定档位；代练场以<strong>实际出场的代打者</strong>的拥有权和档位为准，不借用被代练账号的。定段赛与正式赛全部适用。</p>
+        <div class="formula-grid formula-grid-three">
+          <div class="formula-positive"><span>绝活拥有 · 非职业前 100</span><code>每人 10% 固定拥有</code></div>
+          <div class="formula-positive"><span>绝活拥有 · 非职业 101–1000</span><code>每人 1% 固定拥有</code></div>
+          <div class="formula-positive"><span>开麦指挥 · 前 100 / 101–1000</span><code>每次出场 10% → 队分 +8.00 · 1% → 队分 +4.00</code></div>
+        </div>
+        <p><strong>绝活英雄：</strong>拥有者（实际出场者）在每次出场先独立掷骰，<strong>90%</strong> 拿到绝活英雄；没有拥有的实际出场者不掷这一项。拿到后该玩家<strong>本局自身能力 +5.00</strong>，个人发挥也随能力增加 +5.00；代练场记在实际被代练账号的那一行表现上，但标记的实际出场者是代打者。拿到后检查<strong>队友的本局能力</strong>（同队其余四人，各含自己这次的绝活 +5.00，不含随机波动）：只要<strong>任一队友</strong>的这项能力与自己相差至少 <strong>50.00</strong>（即队友明显低于自己或明显高于自己），该名拿到英雄的玩家就再独立掷骰，<strong>50%</strong> 绝活失配；每次失配令<strong>所属队最终总分 −4.00</strong>。所有队友与自己相差都不足 50.00 时不掷失配。条件只看自己的队友，<strong>与对手队伍的能力无关</strong>，因此两队可以在同一场各自出现失配；同一队多名拥有者各自拿到并分别失配时，各次 −4.00 分别计入（只有开麦指挥明确不叠加）。</p>
+        <p><strong>开麦指挥：</strong>按固定初始能力档位逐次出场独立掷骰，档位与概率不变：能力前 100 每次 <strong>10%</strong> 命中、101–1000 每次 <strong>1%</strong> 命中，1001 名及以后不触发。命中后为<strong>所属队伍最终总分一次性 +8.00（前 100 档）或 +4.00（101–1000 档）</strong>，不再是全队每人加分，也不改个人发挥。同一局同一队有多人命中时<strong>不叠加</strong>：只应用该队命中的最高档一次（有 +8 就不再加 +4），仍记录所有命中；两队分别结算、可各自获得自己的开麦加成。</p>
+        <p><strong>结算顺序与计入范围：</strong>每场先掷实际出场者的随机波动与绝活英雄，得到每人的本局能力和个人发挥；再对每名拿到英雄的玩家，用其与四名队友的本局能力差判定绝活失配并扣队分（与对手队伍的能力无关）；然后结算每队至多一次的开麦指挥，得到<strong>队伍最终总分 = 五人个人发挥之和 + 开麦指挥 +8 / +4 − 失配次数 × 4</strong>。两队最终总分较高者获胜；恰好相等就重掷该场全部随机波动与特效，中间结果不计入统计。个人发挥只包含自己的本局能力与波动，<strong>不含</strong>开麦或失配；MVP / SVP、队内表现名次、追踪徽章都按个人发挥，同发挥先比本局能力（含绝活 +5.00）再比编号；胜负按含队伍加减分的最终总分。特技分不直接增加胜点、出场数或比赛场数。</p>
+      </section>
+      <section class="rule-section">
+        <h3><span>03</span>定段赛 · 10 轮 / 1,490 场</h3>
+        <p>开局定段赛共 <strong>10 轮</strong>，只由 <strong>1,980 名普通玩家</strong>参加；<strong>10 名职业系玩家（职业或超级职业）与 10 名主播全程不参加这 1,490 场中的任何一场</strong>。<strong>第 1–5 轮：</strong>每轮 1,980 人随机分成 198 组、每组 10 人，共 198 场；五轮合计 <strong>990 场</strong>，每名普通玩家每轮出场一次，累计先打 5 场，全部仍是未定段 5 / 10。<strong>第 6–10 轮：</strong>从普通玩家中随机抽出的 <strong>1,000 人</strong>每轮重新洗牌成 100 组、每组 10 人，共 100 场；五轮合计 <strong>500 场</strong>，这 1,000 人每轮出场一次，再打 5 场，并在第 10 场结算后完成定段。其余 980 名普通玩家在这五轮不再出场。每场再随机分成蓝 / 红两队，每队 5 人。</p>
+        <p><strong>统一 10 场定段：</strong>全赛只有一种定段目标——<strong>所有人累计打满 10 场才完成定段并显示段位，不存在 5 场就定段的组别</strong>。第 1–5 轮结束后，1,980 名普通玩家全部是未定段 5 / 10，已定段 0 人；第 6–10 轮结束后，只有随机抽中的 1,000 名普通玩家达到 10 / 10 并完成定段，其余 980 人仍为未定段 5 / 10，20 名职业系 / 主播仍为未定段 0 / 10。因此第一阶段共 <strong>990 + 500 = 1,490 场</strong>、共 <strong>14,900 人次</strong>；同一种子下的随机抽选完全可复现。</p>
+        <div class="formula-box"><code>个人本局发挥 = 本局能力（基础能力 + 绝活英雄 +5.00）+ 随机波动；队伍最终总分 = 五人个人发挥之和 + 开麦 +8 / +4 − 失配次数 × 4（普通玩家 / 主播波动 −10 到 +10；职业 / 超级职业 −3 到 +10）</code></div>
+        <p>两队各把 5 名玩家的个人本局发挥相加，再加开麦指挥、扣绝活失配，得到队伍最终总分；较高的一方获胜。若最终总分恰好相等，就重掷该场全部随机波动与特效。胜方隐藏分 +1、负方 −1，再用<strong>更新后的隐藏分</strong>结算胜点：</p>
+        <div class="formula-grid">
+          <div class="formula-positive"><span>胜方每人</span><code>胜点 += 50 + 隐藏分 × 50</code></div>
+          <div class="formula-negative"><span>负方每人</span><code>胜点 −= 50 − 隐藏分 × 50</code></div>
+        </div>
+        <p>定段赛严格按公式的字面计算：若负方的 <code>50 − 隐藏分 × 50</code> 为负数，减去这个负数就会增加胜点，这是公式本身的结果。累计打满 5 场时负胜点先归零；第 5 场不会让人定段。第 6–10 轮中，抽中的 1,000 名普通玩家仍带着 5 / 10 的未定段状态继续打，第 10 场<strong>结算后</strong>才完成定段并显示段位。其余 980 名普通玩家停在未定段 5 / 10；职业系与主播没有开局出场，进入正式赛时是未定段 0 / 10。第二阶段所有人都按综合分参与正式赛。</p>
+        <p><strong>定段场的全场最佳奖励：</strong>每场基础结算完成后，胜方发挥最高的 <strong>MVP</strong> 与败方发挥最高的 <strong>SVP</strong> 各额外获得 <strong>+10 胜点</strong>。未定段者也照常获得该奖励，但不会因此提前定段或显示段位。定段完成当场只记录起点：第 10 场完整结算后所在的大段档位作为之后比较的基准，隐藏分保持结算值，不触发归零。</p>
+      </section>
+      <section class="rule-section">
+        <h3><span>04</span>正式赛 · 30,000 局</h3>
+        <p>每局开始前计算所有已入场账号的<strong>综合分</strong>：隐藏分为正时 <code>综合分 = 胜点 + 隐藏分² × 10</code>；隐藏分为负时 <code>综合分 = 胜点 − 隐藏分² × 10</code>；隐藏分为 0 时综合分就是胜点。把初始 2,000 人与当时已经入场的小号按综合分从高到低排序，随机挑一段<strong>连续的 20 人区间</strong>，再从这 20 人中随机抽出 <strong>10 人</strong>进入本局（等概率、不放回）。未完成定段者同样进入综合分排名、照常参与匹配；尚未到入场局数的小号不在池中。</p>
+        <p>十人分成两队时，枚举所有 5 / 5 分法，使两队综合分总和尽可能相等；同样接近时，让综合分最高者所在一边略高。然后随机指定蓝 / 红标签，再用「真实能力 + 随机波动」比较两队总发挥。</p>
+        <p><strong>职业系（职业与超级职业）的波动为 −3 到 +10：</strong>职业选手与超级职业本局发挥的随机波动取 <strong>−3、−2、…、+10</strong> 共 14 个等概率整数；其余所有玩家（主播与普通玩家）仍是 −10 到 +10。能力方面，职业选手 +10.00；超级职业在职业 +10.00 基础上再额外 +5.00（合计 +15.00），其他结算规则不变。</p>
+        <div class="formula-grid">
+          <div class="formula-positive"><span>已定段 · 赛前低于 2,800 · 胜</span><code>隐藏分 +1，胜点 += 15 + 隐藏分</code></div>
+          <div class="formula-negative"><span>已定段 · 赛前低于 2,800 · 负</span><code>隐藏分 −1，胜点 −= max(0, 15 − 隐藏分)</code></div>
+          <div class="formula-positive"><span>已定段 · 赛前达到 2,800 · 胜</span><code>隐藏分 +1，胜点 += 25 + 隐藏分</code></div>
+          <div class="formula-negative"><span>已定段 · 赛前达到 2,800 · 负</span><code>隐藏分 −1，胜点 −= max(0, 25 − 隐藏分)</code></div>
+        </div>
+        <p><strong>正式赛胜负的基准结算：</strong>“大师以上”按已定段玩家<strong>本场赛前</strong>的胜点判断：赛前低于 2,800 用基准 15，赛前已达到 2,800 用基准 25；公式里的隐藏分仍是本场先 ±1 后的值。因此从钻石赢上 2,800 的那一场仍用 15，下一场起才用 25；从大师输回 2,800 以下的那一场仍按赛前的 25 结算。基准 15 时高隐藏分使 <code>15 − 隐藏分 ≤ 0</code>、基准 25 时使 <code>25 − 隐藏分 ≤ 0</code>，扣分都按 0 计，胜点最多保持不变，不会因“减去负数”增加。正式赛的基础结算每场结束后胜点最低为 0。败方 SVP 另有独立的 +10 奖励，不属于失利公式加分。未定段的补场仍只使用上一段的定段公式，不套用大师基准。</p>
+        <p><strong>未定段的补场：</strong>第一阶段结束时还有 1,000 人未定段：<strong>980 名普通玩家是 5 / 10，还差 5 场；20 名职业系 / 主播是 0 / 10，还差 10 场。</strong>他们在正式赛中的每次出场，同时计入尚缺的定段场次；第一阶段已经完成定段的 1,000 名普通玩家按已定段公式照常参加正式赛。打满 10 场之前，对局记录与实时名单一律显示<strong>未定段</strong>，不提前透露临时段位；第 10 场<strong>结算后</strong>完成定段，当场开始显示段位。补场期间胜利仍按定段公式 <code>50 + 隐藏分 × 50</code>；失败按 <code>50 − 隐藏分 × 50</code> 计算，但正式赛阶段若公式会带来正增量则按 0 计——<strong>补场失利的基准结算也绝不增加胜点</strong>。未定段者每次正式赛基础结算后胜点也不低于 0。</p>
+        <p><strong>每场额外 +10 胜点：</strong>十人的基础胜负结算完成后，胜方发挥最高的 <strong>MVP</strong> 与败方发挥最高的 <strong>SVP</strong> 各再获得 <strong>+10 胜点</strong>，定段赛与正式赛全部适用。这是独立于胜负公式的追加奖励：正式赛败方只有在成为 SVP 时，才会因这笔奖励使结算后的胜点增加 10；普通失利仍然绝不因基础公式加分。奖励本身不直接改变隐藏分、定段场次和未满 10 场时的未定段显示；但它计入本场最终胜点，所以可能把玩家推过一个升段门槛。</p>
+        <p><strong>定段后的大段跨界归零：</strong>玩家打满 10 场完成定段的那次结算只记录起点，不触发归零。此后每次出场，除下方首次晋级钻石 / 大师的晋级赛门槛外，在基础胜负结算和 MVP / SVP 奖励<strong>全部入账后</strong>，按最终胜点判断所在的大段档位：<strong>黑铁 → 黄铜 → 白银 → 黄金 → 铂金 → 翡翠 → 钻石 → 大师</strong>。前七档每 400 胜点一档；达到 2,800 胜点即进入最后一个静态大师档。任何大段向上变动都会让隐藏分立即重置为 <strong>0</strong>，已经到手的胜点、奖励和当前段位全部保留，综合分按 0 隐藏分重算；一次跨过多个 400 胜点门槛时，按跨过的档数计次。尚未定段的出场不触发。</p>
+        <p><strong>首次晋级钻石 / 大师：三局两胜晋级赛。</strong>每个账号对<strong>钻石（2,400 胜点）</strong>和<strong>大师（2,800 胜点）</strong>各有一次首次晋级门槛。已定段玩家在一场正式赛完成基础胜负与 MVP / SVP 奖励的预结算后，若首次跨过尚未通过的钻石或大师线，<strong>本局全部胜点增量（含可能获得的奖励）与隐藏分变动暂存，不写入账户</strong>，胜点、隐藏分、综合分与段位保持赛前值。接下来该账号参加的最多三局正式赛就是挑战赛；每局仍照常参与十人匹配、计算个人发挥、胜负与出场数，但<strong>挑战赛期间无论胜负或是否获得 MVP / SVP，胜点与隐藏分都不变，也不新增暂存</strong>。先赢 <strong>2 局</strong>即晋级成功：把触发局暂存的胜点和隐藏分入账升段，再按大段跨界规则归零隐藏分并计 1 次归零；先输 2 局即失败：暂存作废，留在原段位且分数与赛前相同。最多三局，至少两胜；赛季结束仍未分出胜负的系列赛记为未完，暂存不入账。失败或未完时该门槛尚未通过，之后再跨线仍会重新触发；晋级成功后该门槛视为已通过，即使以后掉段再上来也不会再打该门槛的首次晋级赛。定段赛本身不触发晋级赛，定段结算直接落到对应起点（因此定段直接落在钻石 / 大师的账号已视作通过相应门槛）。跨过多个门槛的大幅跳跃按最高门槛进行一轮系列赛，成功后较低门槛也一并视为通过。</p>
+        <p><strong>降段与大师以上席位：</strong>从大师档（含大师 / 宗师 / 王者）跌回钻石或更低仍立即把隐藏分归零并计 1 次；即使一次跌过多个下方大段，退出大师档本身只计 1 次。已经处在 2,800 以上时，<strong>大师 ↔ 宗师 ↔ 王者</strong>的称号变化、实时榜席位得失、名次上下都不重置、不计次——它们同属静态大师档。只有在<strong>低于</strong>大师档时，降段（例如钻石 → 翡翠）才不重置；已经通过首次晋级门槛后再跨回该线也不再触发首次晋级赛，但仍按既有的大段跨界规则归零。</p>
+        <p>这里每局只打一场 10 人比赛；30,000 局正式赛加开局 1,490 场定段，总计仍是 <strong>31,490 场</strong>，后半程的小号与代练不会另加比赛。晋级赛直接使用该账号接下来原本就会参加的正式赛出场，<strong>不额外插入比赛</strong>；每场仍只产生一条出场记录，只是在正常比赛结果之外冻结该挑战者的胜点与隐藏分。正式赛内初始玩家的全部补场共需 <strong>5,100 人次</strong>（980 × 5 + 20 × 10）；后半程每个小号入场后还要各自重新打满 <strong>10 场</strong>定段。对局记录、实时天梯与终榜在账号打满 10 场之前一律显示「未定段」，不提前透露临时段位；终场若有人未满 10 场，则显示「未定段」且不计入段位人数与可靠度。</p>
+      </section>
+      <section class="rule-section rule-late">
+        <h3><span>05</span>后半程暗流 · 炸鱼与代练</h3>
+        <p><strong>触发时点与资格：</strong>正式赛第 <strong>15,001</strong> 局起进入后半程。第 <strong>15,000</strong> 局完整结算后取一次阵容快照，资格为：<strong>已定段且胜点达到 2,800 的大师 / 宗师 / 王者</strong>，以及<strong>全部初始职业系玩家与主播</strong>（无论当时胜点）。每个合格大号各自独立掷骰，概率固定并随种子可复现。</p>
+        <div class="formula-grid formula-grid-three">
+          <div class="formula-positive"><span>创建小号</span><code>每名合格大号 35% · 每人至多 1 个</code></div>
+          <div class="formula-positive"><span>成为代打者</span><code>每名合格大号 50% · 每人随机抽 1–3 个候选单</code></div>
+          <div class="formula-quiet"><span>每单覆盖长度</span><code>独立随机 10–30 局 · 同一人的多单同局启动</code></div>
+        </div>
+        <p><strong>小号账号：</strong>若掷中，会新增一个独立账号，编号从 <strong>#2001</strong> 起顺延；它从 <strong>0 胜点、0 隐藏分、0 场、未定段</strong>开始，必须重新参加并打满 <strong>10 场定段赛</strong>。小号完整继承大号的<strong>真实能力值、随机波动规则（职业 / 超级职业 −3 到 +10，其他 −10 到 +10）、能力档位、绝活英雄拥有权与主播 / 职业 / 超级职业标志</strong>，但定段进度、胜点、隐藏分完全独立；拥有权继承后仍须在每次出场以 90% 拿到英雄，没有额外一次拥有概率掷骰。每个小号的入场局在其后的第 15,001–24,000 局中随机（下半程），入场当刻起进入综合分匹配池；未入场时不计入天梯、段位人数或可靠度。大号本身不受影响、照常比赛。</p>
+        <p><strong>代练（活动图标「代练」）：</strong>若掷中成为代打者，该大号会随机抽 <strong>1–3 个候选单</strong>。同一人的候选单共享一个随机启动局（都在第 15,001–24,000 局），所以在同一时段检查与进行。系统从<strong>其他初始玩家</strong>的账号中为每一单各选一个不同的目标：不是代打者自己，也不是其小号；所有代打者都不会成为目标，同一个目标全季至多接一单。每单还会独立抽取一个 <strong>10–30 次出场</strong>的覆盖长度 N。<strong>每单在启动局开赛前检查目标实时可见段位：目标已是大师 / 宗师 / 王者时不接单，直接流单——不激活、不消耗任何出场、目标退出该代打者的回避组。</strong>低于大师则接单；<strong>之后即使目标升入大师，也会继续履行已经接下的订单</strong>。接单后，该单目标账号的<strong>接下来 N 次正式赛出场</strong>继承代打大号的<strong>真实能力值与随机波动</strong>：每场发挥 = 代打大号真实能力 + 按代打大号身份掷出的波动；MVP / SVP 同发挥时也比代打大号的能力。胜负结算、胜点、隐藏分、定段进度、段位与账号归属仍记在目标账号名下，目标本身的身份标志不变。该单第 N 次代练出场结算后，目标从下一次出场起恢复使用自己的能力与波动；若赛季结束前不足 N 次，就只生效已发生的那些出场。不同订单分别计场，可同时进行；代打大号自己的账号仍以本人能力正常比赛。</p>
+        <p><strong>同局回避（永久同组）：</strong>同一人的大号和小号不能同场。同一代打者的<strong>本人号、本人小号、该代打者全部候选单的目标，以及这些目标自己的小号</strong>，从第 15,001 局名单生成起组成同一账号组，同组任意两者不能出现在一局里；<strong>某单尚未启动、或另一单已经结单，都不解除；只有因大师以上被拒绝而流单的目标才退出该组</strong>。每局依然先取连续 20 人的综合分窗口、随机抽 10 人；若初选中同组出现两个以上，按初选顺序保留先出现者，其余立刻换下。替换者优先从原 20 人窗口中尚未入选且不属于已占组的账号里随机选；若原窗口内没有可用替补，再沿综合分榜从窗口两侧由近到远寻找，在最近一层可用账号中随机补入。换人发生在分队与掷发挥之前，被换下者没有本场出场与结算，换入者按所属账号照常参赛；总场次不变。事件会记下被换下、被换入、与之冲突的留场账号及补位来源，档案另统计触发局数和换人人次。</p>
+        <p><strong>接单段位、流单与结单段位：</strong>每一单都记录目标账号的历史快照。<strong>接单检查</strong>发生在启动局开赛前：此时目标在实时胜点榜上的可见段位为大师 / 宗师 / 王者，则判为<strong>流单</strong>，不接单、无结单段位；低于大师或未定段则接单，并以此时的段位作为<strong>接单段位</strong>。<strong>结单段位</strong>只在第 N 次代练出场完成全部结算（含 MVP / SVP 奖励）后记录，取目标当时在实时胜点榜上的可见段位。它们不是终榜倒填，也不是代打者的段位。若赛季结束仍未打满 N 场，订单没有结单段位，界面显示「未结单」并单列目标的季末实际段位。</p>
+        <p><strong>战绩面板如何显示：</strong>最终排行榜新增<strong>「绝活」列</strong>，固定拥有者显示金色「绝活」标记，小号继承的拥有权也显示；绝活面板另列出全部原号与小号拥有者名单；实时天梯前 10 的绝活拥有者也带「绝活」标记。每局战报、最终排行榜、后半程档案与选手追踪的逐场战绩都会标注这些账号：<strong>最终达到大师及以上的小号只显示中性的「小号」，曾被代打并最终达到大师以上的账号只显示「代打」，都不显示炸鱼图标</strong>。<strong>炸鱼图标只用于最终未上大师的小号或曾被代打账号</strong>；在<strong>对局记录</strong>中还必须该账号本局是<strong>己方最佳</strong>，或个人发挥达到<strong>己方五人平均的 115%</strong>（明显高于队友）才显示；不满足时显示中性的「小号」或「代打」标签。<strong>对曾被别人代打的目标账号，只有本局确实处于代练覆盖期、即该场由代打大号实际操作的出场，才显示「炸鱼」或中性「代打」；代练覆盖之前、之后的自有对局不再带这两种标签。</strong>小号的每一场仍属于小号记录，沿用上述最终段位与单场表现门槛。实际被代打的场次另标「代练」，能力值显示为代打大号提供的有效能力。每单在档案里分别显示覆盖长度、已覆盖场次、启动局、同一代打者的第几单，以及实际接单的接单段位 → 结单段位（流单显示拒绝段位与「流单」）。同局回避的换人会写入该局战报；最终排行榜的「代打」标记会保留在曾被代打的目标账号上（即使该单覆盖期已结束），方便回看战绩。</p>
+      </section>
+      <section class="rule-section">
+        <h3><span>06</span>最终天梯与段位</h3>
+        <p>全部结束后把初始 2,000 人与后半程入场的小号放在一起，按最终胜点从高到低排序，同胜点依次比较隐藏分、玩家编号。段位从低到高为：黑铁、黄铜、白银、黄金、铂金、翡翠、钻石、大师、宗师、王者；大师以下每 100 胜点一个小段、每 400 胜点一个大段。小号的真实能力与大号相同，因此为了排序稳定，同能力时编号较小的大号排在前面。</p>
+        <p><strong>达到 2,800 胜点才是大师门槛。</strong>从比赛开跑起，每场结算后只要当前胜点达到 2,800，就按<strong>当时的实时胜点榜</strong>更新段位：第 <strong>1–5</strong> 名为王者、第 <strong>6–15</strong> 名为宗师，其余达线者为大师。席位随每场胜负动态易主，掉回 2,800 以下则按胜点显示钻石 1 及以下。大师及以上显示「段位名 + 超过 2,800 的分数」。</p>
+        <p>本作同时展示三种最终排序：<strong>按胜点排名</strong>（终榜名次）、<strong>按真实能力值排名</strong>（局外视角）和<strong>按综合分排名</strong>（综合分降序，同分按胜点降序、编号升序）。</p>
+        <p><strong>绝活拥有者在排行榜中单列：</strong>终榜表格新增「绝活」列，固定拥有绝活英雄的 20 个原号，以及继承拥有权的小号都显示金色「绝活」标记，其余显示「—」；按胜点 / 真实能力 / 综合分排序或搜索时该列都保留。上方「绝活英雄」面板也直接列出全部原号与小号拥有者名单。实时天梯前 10 名同样在编号旁标「绝活」。</p>
+      </section>
+      <section class="rule-section rule-calibration">
+        <h3><span>✦</span>段位可靠度与选手追踪</h3>
+        <ol>
+          <li><strong>段位可靠度（0–100）：</strong>用来衡量最终显示段位与真实能力的匹配程度。把实际显示的细段位转成 0–30 级（黑铁 4 = 0 … 钻石 1 = 27，大师 = 28、宗师 = 29、王者 = 30），再计算三项指标并加权：<br><strong>可靠度 = 100 ×（60% × 段位保序一致率 + 25% × Spearman 秩相关 + 15% × 顶尖 20 命中率）</strong>。<br>段位保序一致率：段位级别不同的账号对中，高段位者真实能力也更高的比例；秩相关：段位级别与真实能力的 Spearman 相关系数（段位并列取中位秩，负值按 0 计入）；顶尖命中率：真实能力前 20 中最终进入终榜前 20 的比例。终场所有已入场账号（含小号）都纳入；仍未定段者不显示段位，不参与计算；小号复制大号能力是有意为之，会让相同能力的账号对计入「不一致」。三项权重为本实验自定，分数越高表示段位与能力排序越一致；100 为完全一致，不代表因果关系。</li>
+          <li><strong>追踪选手：</strong>正式实验开始前，可按真实能力值排名选择 <strong>1–5 名</strong>初始玩家；实验同时记录每名被选者从第一次出场到赛季终场的全部对局，终场可在追踪面板按编号切换查看。若被选者创建了小号，小号从定段起的每一场也收入其日志；若被选者接了一单或同时接了好几单代练，每一单的覆盖期内，被代练账号被代打的每一场也收入其日志。<strong>若被追踪的账号本人有被代打的经历，也一样必须记录：</strong>每场被代打的自有对局带「被代打记录 · 计入本人战绩」横幅，写明代打大号、第几单、覆盖长度及接单 → 结单段位；追踪页标题、标签页与页脚显示本人被代打总场次和涉及订单，这些对局同时计入本人的场次、胜负与个人摘要。<strong>对曾被别人代打的账号，只有本局确实被代打的那些出场才显示「炸鱼」或中性「代打」；其余自有对局不再逐一挂这两个标签。</strong>小号的每一场都会显示中性的「小号」，达标的对局显示「炸鱼」。职业系与主播因开局定段赛轮空，首场从正式赛开始。每场记录追踪对象的输赢、双方每名选手的赛后可见段位和本局发挥；尚未完成定段的选手显示「未定段」，不显示临时段位。追踪资料同时显示大段跨界归零的次数与晋级赛发起 / 成功 / 失败次数；触发局、挑战局、成功或失败的卡面都带「钻石 / 大师晋级赛」标记。发生归零的对局带「大段跨界 · 隐藏分归零」标记。MVP / SVP 仍以标签标出，但双方表现最佳者的段位文字保持该段位原本的颜色。职业、超级职业与主播身份在追踪面板和每场双方名单中沿用对应图标；绝活英雄拥有者标「绝活拥有」，命中的实际出场者标「绝活英雄 +5」；实际导致队伍扣分的行标「绝活失配 −4」；开麦命中且实际生效的出场者标「开麦指挥 +8 / +4（队分）」。追踪卡会在队伍总分下显示本队五人个人发挥之和、开麦指挥与失配扣分，便于核对。追踪对局中的炸鱼图标仍遵守最终段位与单场表现门槛，实际被代打却未达标的行显示中性的「代打」。</li>
+          <li><strong>追踪的关联记录：</strong>追踪面板会在被追踪选手的个人日志中额外混排两类卡：其创建的小号每次出场标「关联记录 · 小号」，完整展示该小号视角的发挥、胜负与段位；其接的每一单代练，在该单每一个被代打场次标「关联记录 · 代练场」，以对应目标账号的视角展示本场胜负与发挥。多单同时进行时，各单的卡片按实际比赛依次出现，并标明代打者第几单、该单覆盖长度及目标编号。每张卡仍清楚标出实际出场的账号编号。关联记录不计入被追踪选手本人的场次、胜率、MVP + SVP、连胜连败与个人摘要；切换标签和页脚会单独显示小号场次、代练场次和记录总数。「被追踪者本人被代打」的记录不是关联卡：它仍是该选手自己的对局，会在卡首以金色「被代打记录」横幅标出，并计入个人摘要。</li>
+          <li><strong>MVP / SVP：</strong>胜负由含开麦与失配的队伍最终总分决定；胜方 5 人中<strong>个人发挥</strong>最高者为 MVP，负方 5 人中个人发挥最高者为 SVP，开麦与失配不会摊到个人。个人发挥并列时先比本局能力（含绝活 +5.00；代练场为代打者的本局能力），再比玩家编号（小者优先）。每场基础结算完成后，MVP 和 SVP <strong>各额外获得 +10 胜点</strong>；定段赛与正式赛都适用，未定段或所在队落败时也照发。奖励独立于胜负公式：正式赛普通失利仍绝不因基础公式加分，但败方 SVP 可因这笔奖励增加 10 胜点。</li>
+          <li><strong>其他细节：</strong>随机波动为等概率整数：职业 / 超级职业 −3 到 +10，其余玩家 −10 到 +10。个人本局发挥 = 本局能力 + 随机波动（拿到绝活英雄时本局能力与个人发挥同步 +5.00）；队伍最终总分 = 五人个人发挥之和 + 开麦指挥（同队只取最高档一次）+8 / +4 − 失配次数 × 4。双方最终总分相同重掷；综合分按隐藏分平方取正负后排序，并列时先比胜点、再比编号；每次基础结算后胜点不低于 0，随后再加入独立的 MVP / SVP 奖励。实时天梯、实时段位人数和追踪日志都按该场最终结算（含奖励）后的即时胜点榜更新<strong>第 1–5 名王者、第 6–15 名宗师、其余达线者大师</strong>，不是用终榜倒填历史。王者 / 宗师 / 大师只在已定段的玩家中显示；未定段者不参与段位人数统计。晋级赛的触发、每局挑战、成功入账 / 失败作废都记入逐场记录，挑战赛期间胜点和隐藏分冻结。</li>
+          <li><strong>追踪面板的胜率与 MVP + SVP 占比：</strong>两者都用追踪选手本人的全部出场作分母（不含其小号或代练场的关联记录），包括开界定段与所有正式赛出场（含在正式赛内补完的定段场次）。胜率 = 胜场 ÷ 全部出场；MVP + SVP 占比 =（胜方 MVP 次数 + 败方 SVP 次数）÷ 全部出场。一次出场最多获得一个 MVP 或 SVP，二者分别计数后相加；每次获奖的额外 +10 胜点已计入赛后胜点。</li>
+          <li><strong>追踪对局徽章：</strong>每场结算后，按追踪者在<strong>己方 5 人中的个人发挥名次</strong>（并列时已按本局能力、玩家编号区分）在「胜 / 负」旁标注图标与名称。胜方队内第 1 为 <strong>MVP</strong>、败方队内第 1 为 <strong>SVP</strong>；胜方队内第 2 为<strong>超神局</strong>，败方队内第 2 为<strong>尽力局</strong>；胜方队内第 4–5 为<strong>躺赢局</strong>，败方队内第 4–5 为<strong>坑输局</strong>。另有独立的 <strong>Carry局</strong>：本局个人发挥 ≥ 己方队伍最终总分 ÷ 5 × <strong>115%</strong>（队均含该队的开麦与失配）。Carry局可与前面的称号叠加，其余称号按条件唯一对应。</li>
+          <li><strong>最长连胜 / 最长连败：</strong>按<strong>追踪者自己的出场先后顺序</strong>，连续获胜 / 连续落败的最多场数。定段出场与正式赛连续计算，不按阶段重置，也不把其他玩家的场次插入计算；只统计追踪者的出场。</li>
+        </ol>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <span>提示：按 <kbd>Esc</kbd> 关闭</span>
+      <button class="btn btn-gold" type="button" data-close-modal="rules">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
